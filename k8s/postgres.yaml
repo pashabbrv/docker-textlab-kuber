@@ -6,6 +6,7 @@ metadata:
     app.kubernetes.io/instance: pavelbobrov-lab2
     app.kubernetes.io/component: db
 spec:
+  storageClassName: local-path
   accessModes:
   - ReadWriteOnce
   resources:
