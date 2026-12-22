@@ -8,5 +8,5 @@ resources:
 - worker.yaml
 images:
 - name: textlab-app
-  newName: docker.io/pashabbrv/pavelbobrov-lab2
+  newName: docker.io/pavelbbrv/pavelbobrov-lab2
   newTag: '1.0'
