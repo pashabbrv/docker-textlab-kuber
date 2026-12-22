@@ -36,8 +36,8 @@ spec:
             - ALL
         resources:
           requests:
-            cpu: 25m
-            memory: 32Mi
+            cpu: 5m
+            memory: 48Mi
           limits:
             cpu: 100m
             memory: 128Mi
@@ -73,8 +73,8 @@ spec:
             - ALL
         resources:
           requests:
-            cpu: 50m
-            memory: 128Mi
+            cpu: 5m
+            memory: 48Mi
           limits:
             cpu: 500m
             memory: 256Mi
@@ -107,3 +107,4 @@ spec:
         - python
         - -m
         - src.worker
+

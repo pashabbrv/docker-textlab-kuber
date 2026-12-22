@@ -36,8 +36,8 @@ spec:
             - ALL
         resources:
           requests:
-            cpu: 50m
-            memory: 64Mi
+            cpu: 5m
+            memory: 48Mi
           limits:
             cpu: 250m
             memory: 256Mi
@@ -104,8 +104,8 @@ spec:
             - ALL
         resources:
           requests:
-            cpu: 100m
-            memory: 128Mi
+            cpu: 5m
+            memory: 48Mi
           limits:
             cpu: 500m
             memory: 512Mi
@@ -182,3 +182,4 @@ spec:
   - name: tcp
     port: 8000
     targetPort: 8000
+
