@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pavelbobrov-lab2-worker
+  labels:
+    app.kubernetes.io/instance: pavelbobrov-lab2
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: pavelbobrov-lab2
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: pavelbobrov-lab2
+        app.kubernetes.io/component: worker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+      - name: wait-api
+        image: textlab-app:1.0
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
+        command:
+        - python
+        - -u
+        - -c
+        args:
+        - |
+          import time
+          from urllib.request import urlopen
+
+          while True:
+              try:
+                  with urlopen("http://pavelbobrov-lab2-api:8000/health", timeout=3) as response:
+                      if response.status == 200:
+                          print("API is ready")
+                          break
+              except Exception:
+                  pass
+              print("Waiting for API...")
+              time.sleep(3)
+      containers:
+      - name: worker
+        image: textlab-app:1.0
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            configMapKeyRef:
+              name: pavelbobrov-lab2-config
+              key: POSTGRES_USER
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: pavelbobrov-lab2-config
+              key: POSTGRES_DB
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pavelbobrov-lab2-secret
+              key: POSTGRES_PASSWORD
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pavelbobrov-lab2-secret
+              key: REDIS_PASSWORD
+        - name: DATABASE_URL
+          value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@pavelbobrov-lab2-db:5432/$(POSTGRES_DB)
+        - name: REDIS_URL
+          value: redis://:$(REDIS_PASSWORD)@pavelbobrov-lab2-redis:6379/0
+        command:
+        - python
+        - -m
+        - src.worker
