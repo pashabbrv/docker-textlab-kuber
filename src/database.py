@@ -1,19 +1,10 @@
-from collections.abc import Iterator
+from redis import Redis
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from src.config import REDIS_URL
 
-from src.config import DATABASE_URL
-
-
-class Base(DeclarativeBase):
-    pass
-
-
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
-
-
-def get_db() -> Iterator[Session]:
-    with SessionLocal() as session:
-        yield session
+db = Redis.from_url(
+    REDIS_URL,
+    decode_responses=True,
+    socket_connect_timeout=3,
+    socket_timeout=3,
+)

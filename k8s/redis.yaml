@@ -52,17 +52,17 @@ spec:
             - ALL
         resources:
           requests:
-            cpu: 5m
-            memory: 16Mi
+            cpu: 1m
+            memory: 6Mi
           limits:
-            cpu: 250m
-            memory: 256Mi
+            cpu: 100m
+            memory: 32Mi
         command:
         - sh
         - -c
         args:
         - exec redis-server --appendonly yes --requirepass "$REDIS_PASSWORD" --dir
-          /data
+          /data --maxmemory 12mb --maxmemory-policy noeviction
         ports:
         - name: redis
           containerPort: 6379
@@ -86,7 +86,7 @@ spec:
             - sh
             - -c
             - test "$(redis-cli ping)" = PONG
-          periodSeconds: 5
+          periodSeconds: 15
           failureThreshold: 30
           timeoutSeconds: 3
         readinessProbe:
@@ -95,7 +95,7 @@ spec:
             - sh
             - -c
             - test "$(redis-cli ping)" = PONG
-          periodSeconds: 5
+          periodSeconds: 15
           failureThreshold: 3
           timeoutSeconds: 3
         livenessProbe:
@@ -104,7 +104,7 @@ spec:
             - sh
             - -c
             - test "$(redis-cli ping)" = PONG
-          periodSeconds: 10
+          periodSeconds: 30
           failureThreshold: 3
           timeoutSeconds: 3
       volumes:
@@ -128,4 +128,3 @@ spec:
   - name: tcp
     port: 6379
     targetPort: 6379
-

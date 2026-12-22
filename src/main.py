@@ -1,46 +1,34 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
-from redis import Redis
-from sqlalchemy import text
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from redis.exceptions import RedisError
 
-from src.config import REDIS_URL
-from src.database import Base, SessionLocal, engine
-from src import models
+from src.database import db
 from src.router import router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    redis_client = Redis.from_url(REDIS_URL, decode_responses=True)
-    redis_client.ping()
-    app.state.redis = redis_client
     yield
-    redis_client.close()
-    engine.dispose()
+    db.close()
 
 
-app = FastAPI(
-    title="Docker homework",
-    description="API.",
-    version="1.0.0",
-    lifespan=lifespan,
-)
+app = FastAPI(title="TextLab", version="2.0.0", lifespan=lifespan)
 app.include_router(router)
+
+
+@app.exception_handler(RedisError)
+async def redis_error(request: Request, exc: RedisError):
+    return JSONResponse(status_code=503, content={"detail": "Redis unavailable"})
 
 
 @app.get("/", tags=["System"])
 def root():
-    return {"name": "TextLab", "swagger": "/docs", "services": ["api", "db", "redis", "worker"]}
+    return {"name": "TextLab", "swagger": "/docs", "services": ["api", "redis"]}
 
 
 @app.get("/health", tags=["System"])
-def health(request: Request):
-    try:
-        with SessionLocal() as db:
-            db.execute(text("SELECT 1"))
-        request.app.state.redis.ping()
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail="Одна или больше зависимостей не могут быть") from exc
-    return {"status": "ok", "postgresql": "ok", "redis": "ok"}
+def health():
+    db.ping()
+    return {"status": "ok", "redis": "ok"}

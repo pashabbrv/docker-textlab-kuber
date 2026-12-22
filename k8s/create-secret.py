@@ -20,7 +20,6 @@ def main():
         },
         "type": "Opaque",
         "stringData": {
-            "POSTGRES_PASSWORD": secrets.token_hex(24),
             "REDIS_PASSWORD": secrets.token_hex(24),
         },
     }
