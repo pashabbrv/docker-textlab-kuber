@@ -55,14 +55,14 @@ spec:
             cpu: 1m
             memory: 6Mi
           limits:
-            cpu: 100m
-            memory: 32Mi
+            cpu: 10m
+            memory: 24Mi
         command:
         - sh
         - -c
         args:
         - exec redis-server --appendonly yes --requirepass "$REDIS_PASSWORD" --dir
-          /data --maxmemory 12mb --maxmemory-policy noeviction
+          /data --maxmemory 2mb --maxmemory-policy noeviction
         ports:
         - name: redis
           containerPort: 6379
@@ -128,3 +128,5 @@ spec:
   - name: tcp
     port: 6379
     targetPort: 6379
+
+
